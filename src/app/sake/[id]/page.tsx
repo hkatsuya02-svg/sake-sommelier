@@ -1,7 +1,9 @@
 "use client";
 
+import { useState, useEffect } from "react";
 import { useParams } from "next/navigation";
-import { mockSakeList } from "@/data/mock-sake";
+import { getSakeById } from "@/lib/sake";
+import { Sake } from "@/types/sake";
 import { RadarChart } from "@/components/RadarChart";
 import { SakeBottle } from "@/components/SakeBottle";
 import { sakeTypeLabels, priceRangeLabels } from "@/types/sake";
@@ -10,7 +12,25 @@ import Link from "next/link";
 
 export default function SakeDetailPage() {
   const params = useParams();
-  const sake = mockSakeList.find((s) => s.id === params.id);
+  const [sake, setSake] = useState<Sake | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    if (params.id) {
+      getSakeById(params.id as string).then((data) => {
+        setSake(data);
+        setLoading(false);
+      });
+    }
+  }, [params.id]);
+
+  if (loading) {
+    return (
+      <div className="max-w-4xl mx-auto px-4 py-16 text-center">
+        <p className="text-sumi-muted">読み込み中...</p>
+      </div>
+    );
+  }
 
   if (!sake) {
     return (

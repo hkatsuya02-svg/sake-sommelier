@@ -1,19 +1,24 @@
 "use client";
 
-import { useState, useMemo } from "react";
-import { mockSakeList } from "@/data/mock-sake";
+import { useState, useMemo, useEffect } from "react";
+import { getAllSake } from "@/lib/sake";
+import { Sake, SakeType, PriceRange } from "@/types/sake";
 import { SakeCard } from "@/components/SakeCard";
 import { FilterPanel } from "@/components/FilterPanel";
-import { SakeType, PriceRange } from "@/types/sake";
 import { Wine, Search } from "lucide-react";
 
 export default function SakeListPage() {
+  const [sakeList, setSakeList] = useState<Sake[]>([]);
   const [selectedTypes, setSelectedTypes] = useState<SakeType[]>([]);
   const [selectedPriceRanges, setSelectedPriceRanges] = useState<PriceRange[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
 
+  useEffect(() => {
+    getAllSake().then(setSakeList);
+  }, []);
+
   const filteredSake = useMemo(() => {
-    return mockSakeList.filter((sake) => {
+    return sakeList.filter((sake) => {
       if (selectedTypes.length > 0 && !selectedTypes.includes(sake.type)) return false;
       if (selectedPriceRanges.length > 0 && !selectedPriceRanges.includes(sake.price_range)) return false;
       if (searchQuery) {
@@ -27,7 +32,7 @@ export default function SakeListPage() {
       }
       return true;
     });
-  }, [selectedTypes, selectedPriceRanges, searchQuery]);
+  }, [sakeList, selectedTypes, selectedPriceRanges, searchQuery]);
 
   return (
     <div className="max-w-6xl mx-auto px-4 py-8">

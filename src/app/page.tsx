@@ -1,9 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { categoriesLarge, getMediumCategoriesByLarge, getDishesByMedium } from "@/data/dishes";
-import { CategoryLarge, CategoryMedium, DishProfile, DishTasteProfile } from "@/types/dish";
+import { getAllCategoriesLarge, getMediumCategoriesByLarge, getDishesByMedium } from "@/lib/dish";
+import { CategoryLarge, CategoryMedium, DishProfile } from "@/types/dish";
 import { Search, Sparkles, Wine, ArrowRight, MessageCircle, ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
@@ -73,8 +73,30 @@ export default function HomePage() {
   const [selectedLarge, setSelectedLarge] = useState<CategoryLarge | null>(null);
   const [selectedMedium, setSelectedMedium] = useState<CategoryMedium | null>(null);
 
-  const mediumCategories = selectedLarge ? getMediumCategoriesByLarge(selectedLarge.id) : [];
-  const dishList = selectedMedium ? getDishesByMedium(selectedMedium.id) : [];
+  // Async data
+  const [allCategoriesLarge, setAllCategoriesLarge] = useState<CategoryLarge[]>([]);
+  const [mediumCategories, setMediumCategories] = useState<CategoryMedium[]>([]);
+  const [dishList, setDishList] = useState<DishProfile[]>([]);
+
+  useEffect(() => {
+    getAllCategoriesLarge().then(setAllCategoriesLarge);
+  }, []);
+
+  useEffect(() => {
+    if (selectedLarge) {
+      getMediumCategoriesByLarge(selectedLarge.id).then(setMediumCategories);
+    } else {
+      setMediumCategories([]);
+    }
+  }, [selectedLarge]);
+
+  useEffect(() => {
+    if (selectedMedium) {
+      getDishesByMedium(selectedMedium.id).then(setDishList);
+    } else {
+      setDishList([]);
+    }
+  }, [selectedMedium]);
 
   const handleSearch = () => {
     if (foodText.trim()) {
@@ -198,7 +220,7 @@ export default function HomePage() {
                 <p className="text-sm text-sumi-muted font-sans">まずは大まかなジャンルから</p>
               </div>
               <div className="grid grid-cols-3 sm:grid-cols-5 gap-3 md:gap-4">
-                {categoriesLarge.map((cat) => (
+                {allCategoriesLarge.map((cat) => (
                   <button
                     key={cat.id}
                     onClick={() => setSelectedLarge(cat)}

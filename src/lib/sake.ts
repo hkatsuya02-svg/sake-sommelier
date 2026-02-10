@@ -23,6 +23,8 @@ function rowToSake(row: Record<string, unknown>): Sake {
     rice_polishing_rate: row.rice_polishing_rate as number | null,
     image_url: row.image_url as string | null,
     tags: (row.tags as string[]) || [],
+    bottleColor: (row.bottle_color as string as Sake["bottleColor"]) || "green",
+    labelStyle: (row.label_style as string as Sake["labelStyle"]) || "classic",
   };
 }
 
@@ -30,7 +32,7 @@ export async function getAllSake(): Promise<Sake[]> {
   if (!supabase) return mockSakeList;
 
   const { data, error } = await supabase
-    .from("sake")
+    .from("sakes")
     .select("*")
     .order("name");
 
@@ -46,7 +48,7 @@ export async function getSakeById(id: string): Promise<Sake | null> {
   if (!supabase) return mockSakeList.find((s) => s.id === id) || null;
 
   const { data, error } = await supabase
-    .from("sake")
+    .from("sakes")
     .select("*")
     .eq("id", id)
     .single();

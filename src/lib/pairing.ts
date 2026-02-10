@@ -1,7 +1,7 @@
 import { Sake, SakeParams, FoodCategory, PairingResult, PairingRule } from "@/types/sake";
 import { DishProfile, DishPairingResult, PairingMatch, PairingPrincipleId } from "@/types/dish";
-import { mockFoodCategories } from "@/data/mock-food-categories";
-import { dishes } from "@/data/dishes";
+import { getAllDishes } from "@/lib/dish";
+import { getAllFoodCategories } from "@/lib/food";
 
 // =====================
 // Pairing Principles
@@ -258,7 +258,9 @@ export function deriveIdealParams(dish: DishProfile): SakeParams {
 // Text → Dish search
 // =====================
 
-export function guessDishFromText(text: string): DishProfile | null {
+export async function guessDishFromText(text: string): Promise<DishProfile | null> {
+  const dishes = await getAllDishes();
+
   // Exact name match
   const exact = dishes.find((d) => text.includes(d.name));
   if (exact) return exact;
@@ -395,7 +397,7 @@ export function getPairingResults(
     .slice(0, limit);
 }
 
-export function guessCategoryFromText(text: string): FoodCategory | null {
+export async function guessCategoryFromText(text: string): Promise<FoodCategory | null> {
   const mapping: Record<string, string> = {
     "刺身": "sashimi", "寿司": "sashimi", "焼き魚": "grilled_fish",
     "煮物": "nimono", "天ぷら": "agemono", "唐揚げ": "agemono",
@@ -405,7 +407,8 @@ export function guessCategoryFromText(text: string): FoodCategory | null {
   };
   for (const [keyword, catId] of Object.entries(mapping)) {
     if (text.includes(keyword)) {
-      return mockFoodCategories.find((c) => c.id === catId) || null;
+      const categories = await getAllFoodCategories();
+      return categories.find((c) => c.id === catId) || null;
     }
   }
   return null;

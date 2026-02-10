@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getAllSake } from "@/lib/sake";
 import { getAllFoodCategories } from "@/lib/food";
 import { getPairingResults, guessCategoryFromText, getDishPairingResults, getIdealSakeDescription, deriveIdealParams, guessDishFromText } from "@/lib/pairing";
-import { getDishById, getCategoryLarge, getCategoryMedium } from "@/data/dishes";
+import { getDishById, getCategoryLargeById, getCategoryMediumById } from "@/lib/dish";
 
 export async function GET(request: NextRequest) {
   const searchParams = request.nextUrl.searchParams;
@@ -15,7 +15,7 @@ export async function GET(request: NextRequest) {
 
   // New: dish-based pairing
   if (dishId) {
-    const dish = getDishById(dishId);
+    const dish = await getDishById(dishId);
     if (!dish) {
       return NextResponse.json({ error: "Dish not found" }, { status: 404 });
     }
@@ -23,8 +23,10 @@ export async function GET(request: NextRequest) {
     const results = getDishPairingResults(sakeList, dish, limit);
     const idealDescription = getIdealSakeDescription(dish);
     const idealParams = deriveIdealParams(dish);
-    const categoryLarge = getCategoryLarge(dish.categoryLarge);
-    const categoryMedium = getCategoryMedium(dish.categoryMedium);
+    const [categoryLarge, categoryMedium] = await Promise.all([
+      getCategoryLargeById(dish.categoryLarge),
+      getCategoryMediumById(dish.categoryMedium),
+    ]);
 
     return NextResponse.json({
       mode: "dish",
@@ -39,13 +41,15 @@ export async function GET(request: NextRequest) {
 
   // Text query → try dish match first, then category fallback
   if (query) {
-    const dish = guessDishFromText(query);
+    const dish = await guessDishFromText(query);
     if (dish) {
       const results = getDishPairingResults(sakeList, dish, limit);
       const idealDescription = getIdealSakeDescription(dish);
       const idealParams = deriveIdealParams(dish);
-      const categoryLarge = getCategoryLarge(dish.categoryLarge);
-      const categoryMedium = getCategoryMedium(dish.categoryMedium);
+      const [categoryLarge, categoryMedium] = await Promise.all([
+        getCategoryLargeById(dish.categoryLarge),
+        getCategoryMediumById(dish.categoryMedium),
+      ]);
 
       return NextResponse.json({
         mode: "dish",
@@ -60,14 +64,10 @@ export async function GET(request: NextRequest) {
     }
 
     // Fallback to category
-    const category = guessCategoryFromText(query);
+    const category = await guessCategoryFromText(query);
     if (category) {
-      const categories = await getAllFoodCategories();
-      const cat = categories.find((c) => c.id === category.id);
-      if (cat) {
-        const results = getPairingResults(sakeList, cat, undefined, limit);
-        return NextResponse.json({ mode: "category", category: cat, results, guessed: true });
-      }
+      const results = getPairingResults(sakeList, category, undefined, limit);
+      return NextResponse.json({ mode: "category", category, results, guessed: true });
     }
 
     return NextResponse.json({ error: "No match found", guessed: true }, { status: 404 });
