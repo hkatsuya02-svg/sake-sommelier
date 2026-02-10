@@ -1,0 +1,221 @@
+@import "tailwindcss";
+
+@theme inline {
+  /* Light wood palette */
+  --color-wood-lightest: #E8DCC8;
+  --color-wood-light: #DBC8A9;
+  --color-wood-base: #D4C4A8;
+  --color-wood-warm: #C9B896;
+
+  /* Text colors - sumi ink inspired */
+  --color-sumi: #2C1810;
+  --color-sumi-light: #4A3728;
+  --color-sumi-muted: #7A6B5A;
+
+  /* Accent */
+  --color-gold: #8B6914;
+  --color-gold-light: #A07D2A;
+  --color-gold-dark: #6B5210;
+  --color-gold-pale: #C5A572;
+
+  /* Legacy compat */
+  --color-porcelain: #F5F2EB;
+  --color-porcelain-dark: #E8E3D8;
+  --color-foreground: var(--color-sumi-light);
+
+  --font-serif: "Noto Serif JP", serif;
+  --font-sans: "Noto Sans JP", sans-serif;
+}
+
+body {
+  color: var(--color-sumi-light);
+  font-family: var(--font-sans);
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-serif);
+}
+
+/* =====================
+   Light wood grain background
+   ===================== */
+.wood-bg {
+  background:
+    /* Very subtle vertical light reflection */
+    linear-gradient(90deg,
+      transparent 0%,
+      rgba(255,255,255,0.15) 25%,
+      rgba(255,255,255,0.25) 50%,
+      rgba(255,255,255,0.15) 75%,
+      transparent 100%
+    ),
+    /* Soft horizontal wood grain lines */
+    repeating-linear-gradient(180deg,
+      #DBC8A9 0px, #DBC8A9 8px,
+      #D8C4A4 8px, #D8C4A4 10px,
+      #E0CEAF 10px, #E0CEAF 22px,
+      #D6C1A0 22px, #D6C1A0 24px,
+      #DBC8A9 24px, #DBC8A9 35px,
+      #E3D1B4 35px, #E3D1B4 38px,
+      #DEC9AB 38px, #DEC9AB 50px,
+      #D9C5A6 50px, #D9C5A6 52px,
+      #DBC8A9 52px, #DBC8A9 65px,
+      #E1CEB0 65px, #E1CEB0 67px,
+      #DDC8AA 67px, #DDC8AA 78px,
+      #DBC8A9 78px, #DBC8A9 90px,
+      #E3D1B4 90px, #E3D1B4 93px,
+      #D8C4A4 93px, #D8C4A4 100px
+    ),
+    /* Very faint secondary grain texture */
+    repeating-linear-gradient(178deg,
+      transparent 0px, transparent 40px,
+      rgba(0,0,0,0.025) 40px, rgba(0,0,0,0.025) 41px,
+      transparent 41px, transparent 85px,
+      rgba(0,0,0,0.015) 85px, rgba(0,0,0,0.015) 86px,
+      transparent 86px, transparent 130px
+    );
+  background-color: #DBC8A9;
+}
+
+/* Frosted white glass cards */
+.glass-card {
+  background: rgba(255, 255, 255, 0.6);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(197, 165, 114, 0.2);
+  border-radius: 16px;
+}
+
+.glass-card-subtle {
+  background: rgba(255, 255, 255, 0.4);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(197, 165, 114, 0.12);
+  border-radius: 12px;
+}
+
+.glass-card-hover {
+  background: rgba(255, 255, 255, 0.5);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(197, 165, 114, 0.15);
+  border-radius: 16px;
+  transition: all 0.3s ease;
+}
+
+.glass-card-hover:hover {
+  background: rgba(255, 255, 255, 0.75);
+  border-color: rgba(197, 165, 114, 0.35);
+  box-shadow: 0 8px 32px rgba(44, 24, 16, 0.08);
+}
+
+/* =====================
+   Animations
+   ===================== */
+@keyframes ripple {
+  0% {
+    transform: scale(0.8);
+    opacity: 0.12;
+  }
+  50% {
+    opacity: 0.06;
+  }
+  100% {
+    transform: scale(2.5);
+    opacity: 0;
+  }
+}
+
+@keyframes ripple-slow {
+  0% {
+    transform: scale(1);
+    opacity: 0.08;
+  }
+  50% {
+    opacity: 0.04;
+  }
+  100% {
+    transform: scale(3);
+    opacity: 0;
+  }
+}
+
+@keyframes float-up {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes glow-pulse {
+  0%, 100% {
+    box-shadow: 0 0 8px rgba(139, 105, 20, 0.15);
+  }
+  50% {
+    box-shadow: 0 0 20px rgba(139, 105, 20, 0.3), 0 0 40px rgba(139, 105, 20, 0.08);
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.hero-ripple {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px solid rgba(139, 105, 20, 0.15);
+  animation: ripple 8s ease-out infinite;
+}
+
+.hero-ripple-slow {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px solid rgba(139, 105, 20, 0.1);
+  animation: ripple-slow 12s ease-out infinite;
+}
+
+.category-card-hover:hover {
+  animation: float-up 2s ease-in-out infinite;
+}
+
+.glow-selected {
+  animation: glow-pulse 2s ease-in-out infinite;
+}
+
+.search-shimmer::placeholder {
+  background: linear-gradient(
+    90deg,
+    rgba(139, 105, 20, 0.3) 0%,
+    rgba(139, 105, 20, 0.6) 50%,
+    rgba(139, 105, 20, 0.3) 100%
+  );
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: shimmer 3s linear infinite;
+}
+
+/* Image placeholder gradient - lighter versions */
+.img-placeholder-seafood {
+  background: linear-gradient(135deg, #B8CDD8 0%, #A8C0CF 50%, #B8CDD8 100%);
+}
+.img-placeholder-meat {
+  background: linear-gradient(135deg, #D8B8B8 0%, #CFA8A8 50%, #D8B8B8 100%);
+}
+.img-placeholder-fried {
+  background: linear-gradient(135deg, #D8CCB8 0%, #CFBFA8 50%, #D8CCB8 100%);
+}
+.img-placeholder-veg {
+  background: linear-gradient(135deg, #B8D8C2 0%, #A8CFAF 50%, #B8D8C2 100%);
+}
+.img-placeholder-default {
+  background: linear-gradient(135deg, #DBC8A9 0%, #D0BD9C 50%, #DBC8A9 100%);
+}

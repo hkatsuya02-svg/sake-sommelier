@@ -1,0 +1,24 @@
+{
+  "permissions": {
+    "allow": [
+      "WebSearch",
+      "Bash(npm install:*)",
+      "Bash(npm run build:*)",
+      "Bash(npm run dev:*)",
+      "WebFetch(domain:unsplash.com)",
+      "WebFetch(domain:dev.to)",
+      "WebFetch(domain:tutorials.sitecast.com)",
+      "WebFetch(domain:github.com)",
+      "WebFetch(domain:images.unsplash.com)",
+      "Bash(gh auth:*)",
+      "Bash(brew install:*)",
+      "Bash(curl:*)",
+      "Bash(unzip:*)",
+      "Bash(python3:*)",
+      "Bash(ls:*)",
+      "Bash(export PATH=\"/tmp/gh_install/gh_2.86.0_macOS_arm64/bin:$PATH\")",
+      "Bash(git init:*)",
+      "Bash(git add:*)"
+    ]
+  }
+}
